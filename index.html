@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Details of Stations</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #f2f2f2;
+            font-family: Arial, sans-serif;
+        }
+
+
+        .search-section {
+            background-color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        #searchBox {
+            width: 300px;
+            height: 40px;
+            padding: 0 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        #submitBtn {
+            height: 40px;
+            padding: 0 20px;
+            margin-left: 5px;
+            background-color: green;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #submitBtn:hover {
+            background-color: darkgreen;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .map-section {
+            width: 65%;
+        }
+
+        #map {
+            width: 100%;
+            height: 600px;
+            border-radius: 10px;
+        }
+
+        .right-section {
+            width: 35%;
+        }
+
+        .station-details {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+        }
+
+        .station-details h2 {
+            color: green;
+            margin-top: 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 5px;
+            border-bottom: 1px solid #ddd;
+        }
+
+
+        .prediction-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .prediction-box h2 {
+            color: green;
+            margin-top: 0;
+        }
+
+        .prediction-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .prediction-table th {
+            background-color: #dff0df;
+            color: green;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+
+        .prediction-table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ccc;
+        }
+
+        .level-high {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .level-medium {
+            color: #d68910;
+            font-weight: bold;
+        }
+
+        .level-low {
+            color: #1e8449;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+
+    <div class="search-section">
+
+        <input type="text" id="searchBox" placeholder="Enter location">
+
+        <button type="button" id="submitBtn">
+            Submit
+        </button>
+        <button onclick="window.location.href='enivi.html'"
+            style="padding: 10px 20px; margin-left: 10px; background-color: green; color: white; border: none; border-radius: 5px; cursor: pointer;">
+            Sustainability Check</button>
+    </div>
+
+
+
+    <div class="main-container">
+
+
+
+        <div class="map-section">
+
+            <div id="map"></div>
+
+        </div>
+
+
+
+        <div class="right-section">
+
+
+
+            <div class="station-details">
+
+                <h2>⚡ Station Details</h2>
+
+
+                <div class="detail-row">
+
+                    <strong>Station Name:</strong>
+
+                    <span id="stationName">
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <strong>Location:</strong>
+
+                    <span id="stationLocation">
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <strong>Charging Type:</strong>
+
+                    <span id="chargingType">
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <strong>Total Chargers:</strong>
+
+                    <span id="totalChargers">
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <strong>Available Chargers:</strong>
+
+                    <span id="availableChargers">
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <strong>Status:</strong>
+
+                    <span id="stationStatus">
+                        --
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="prediction-box">
+
+                <h2>📈 Demand Prediction</h2>
+
+                <table class="prediction-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Date</th>
+                            <th>Demand</th>
+                            <th>Level</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="predictionTable">
+                        <tr>
+                            <td colspan="3">Search a station to see predictions</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <script>
+
+        const stations = {
+
+            "Uppal": {
+                name: "Uppal EV Charging Station",
+                location: "Uppal, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 6,
+                availableChargers: 3,
+                status: "Available"
+            },
+
+            "Gachibowli": {
+                name: "Gachibowli EV Charging Station",
+                location: "Gachibowli, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 8,
+                availableChargers: 5,
+                status: "Available"
+            },
+
+            "Hayathnagar": {
+                name: "Hayathnagar EV Charging Station",
+                location: "Hayathnagar, Hyderabad",
+                chargingType: "AC + DC Charging",
+                totalChargers: 5,
+                availableChargers: 2,
+                status: "Busy"
+            },
+
+            "Ramanthapur": {
+                name: "Ramanthapur EV Charging Station",
+                location: "Ramanthapur, Hyderabad",
+                chargingType: "AC Charging",
+                totalChargers: 4,
+                availableChargers: 3,
+                status: "Available"
+            },
+
+            "Kukatpally": {
+                name: "Kukatpally EV Charging Station",
+                location: "Kukatpally, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 7,
+                availableChargers: 4,
+                status: "Available"
+            },
+
+            "Madhapur": {
+                name: "Madhapur EV Charging Station",
+                location: "Madhapur, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 10,
+                availableChargers: 6,
+                status: "Available"
+            },
+
+            "Hitech City": {
+                name: "Hitech City EV Charging Station",
+                location: "Hitech City, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 12,
+                availableChargers: 4,
+                status: "Busy"
+            },
+
+            "Secunderabad": {
+                name: "Secunderabad EV Charging Station",
+                location: "Secunderabad, Hyderabad",
+                chargingType: "AC + DC Charging",
+                totalChargers: 6,
+                availableChargers: 4,
+                status: "Available"
+            },
+
+            "Begumpet": {
+                name: "Begumpet EV Charging Station",
+                location: "Begumpet, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 5,
+                availableChargers: 2,
+                status: "Busy"
+            },
+
+            "Ameerpet": {
+                name: "Ameerpet EV Charging Station",
+                location: "Ameerpet, Hyderabad",
+                chargingType: "AC Charging",
+                totalChargers: 4,
+                availableChargers: 3,
+                status: "Available"
+            },
+
+            "LB Nagar": {
+                name: "LB Nagar EV Charging Station",
+                location: "LB Nagar, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 7,
+                availableChargers: 5,
+                status: "Available"
+            },
+
+            "Kondapur": {
+                name: "Kondapur EV Charging Station",
+                location: "Kondapur, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 8,
+                availableChargers: 3,
+                status: "Busy"
+            },
+
+            "Mehdipatnam": {
+                name: "Mehdipatnam EV Charging Station",
+                location: "Mehdipatnam, Hyderabad",
+                chargingType: "AC + DC Charging",
+                totalChargers: 5,
+                availableChargers: 4,
+                status: "Available"
+            },
+
+            "Dilsukhnagar": {
+                name: "Dilsukhnagar EV Charging Station",
+                location: "Dilsukhnagar, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 6,
+                availableChargers: 2,
+                status: "Busy"
+            },
+
+            "Raidurg": {
+                name: "Raidurg EV Charging Station",
+                location: "Raidurg, Hyderabad",
+                chargingType: "DC Fast Charging",
+                totalChargers: 9,
+                availableChargers: 6,
+                status: "Available"
+            }
+        };
+
+        // ---------- Demand prediction data (loaded from CSV) ----------
+        let predictionData = [];
+
+        Papa.parse("EV_Charging.csv", {
+            download: true,
+            header: true,
+            dynamicTyping: true,
+            skipEmptyLines: true,
+            complete: function (results) {
+                predictionData = results.data;
+                console.log("Loaded prediction rows:", predictionData.length);
+            },
+            error: function (err) {
+                console.log("CSV load error:", err);
+            }
+        });
+
+        function levelClass(level) {
+            if (!level) return "";
+            var l = level.toString().toLowerCase();
+            if (l === "high") return "level-high";
+            if (l === "medium") return "level-medium";
+            if (l === "low") return "level-low";
+            return "";
+        }
+
+        function renderPredictionTable(stationKey) {
+            var tbody = document.getElementById("predictionTable");
+            tbody.innerHTML = "";
+
+            var rows = predictionData.filter(function (row) {
+                return row.station &&
+                    row.station.toString().toLowerCase() === stationKey.toLowerCase();
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='3'>No prediction data available</td></tr>";
+                return;
+            }
+
+            rows.forEach(function (row) {
+                var tr = document.createElement("tr");
+                tr.innerHTML =
+                    "<td>" + row.date + "</td>" +
+                    "<td>" + row.demand + "</td>" +
+                    "<td class='" + levelClass(row.level) + "'>" + row.level + "</td>";
+                tbody.appendChild(tr);
+            });
+        }
+        // ---------------------------------------------------------------
+
+        var map = L.map("map").setView(
+            [17.3850, 78.4867],
+            11
+        );
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution:
+                    "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(map);
+        var currentMarker = null;
+        document
+            .getElementById("submitBtn")
+            .addEventListener("click", function () {
+                var location =
+                    document
+                        .getElementById("searchBox")
+                        .value
+                        .trim();
+                if (location === "") {
+                    alert("Please enter a location");
+                    return;
+                }
+                var stationKey =
+                    Object.keys(stations).find(
+                        function (key) {
+                            return key.toLowerCase() ===
+                                location.toLowerCase();
+                        }
+                    );
+                var station =
+                    stations[stationKey];
+                if (!station) {
+                    alert(
+                        "Station details not available for " +
+                        location
+                    );
+                    return;
+                }
+                document
+                    .getElementById("stationName")
+                    .textContent =
+                    station.name;
+                document
+                    .getElementById("stationLocation")
+                    .textContent =
+                    station.location;
+                document
+                    .getElementById("chargingType")
+                    .textContent =
+                    station.chargingType;
+                document
+                    .getElementById("totalChargers")
+                    .textContent =
+                    station.totalChargers;
+                document
+                    .getElementById("availableChargers")
+                    .textContent =
+                    station.availableChargers;
+                document
+                    .getElementById("stationStatus")
+                    .textContent =
+                    station.status;
+
+                renderPredictionTable(stationKey);
+
+                fetch(
+                    "https://nominatim.openstreetmap.org/search" +
+                    "?format=json" +
+                    "&limit=1" +
+                    "&q=" +
+                    encodeURIComponent(
+                        location +
+                        ", Hyderabad, India"
+                    )
+                )
+                    .then(function (response) {
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        if (data.length === 0) {
+                            alert(
+                                "Location not found on map"
+                            );
+                            return;
+                        }
+                        var lat =
+                            parseFloat(data[0].lat);
+                        var lon =
+                            parseFloat(data[0].lon);
+                        map.setView(
+                            [lat, lon],
+                            15
+                        );
+                        if (currentMarker !== null) {
+                            map.removeLayer(
+                                currentMarker
+                            );
+                        }
+                        currentMarker =
+                            L.marker(
+                                [lat, lon]
+                            )
+                                .addTo(map)
+                                .bindPopup(
+                                    "<b>" +
+                                    station.name +
+                                    "</b><br>" +
+                                    station.location
+                                )
+                                .openPopup();
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                        alert(
+                            "Geocoding error"
+                        );
+                    });
+            });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign Up</title>
+
+    <style>
+        .signup-body {
+            background-image: url('https://obenelectric.com/_next/static/media/1Charging.87c889fc.webp');
+            background-size: cover;
+            background-position: center;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-height: 100vh;
+            margin: 0;
+
+            font-family: Poppins, sans-serif;
+        }
+
+        .signup-container {
+            width: 400px;
+
+            margin-left: 100px;
+            margin-top: 70px;
+
+            padding: 20px;
+
+            border: 1px solid #ccc;
+            border-radius: 8px;
+
+            background-color: rgba(255, 255, 255, 0.8);
+
+            font-family: Poppins, sans-serif;
+        }
+
+        .signup-container h2 {
+            text-align: center;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 36px;
+
+            border-radius: 5px;
+            border: 1px solid #ccc;
+
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: green;
+            color: white;
+
+            border: none;
+
+            padding: 10px;
+
+            border-radius: 5px;
+
+            cursor: pointer;
+
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: darkgreen;
+        }
+
+        #errorMessage {
+            color: red;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        #successMessage {
+            color: green;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+
+<body class="signup-body">
+
+    <div class="signup-container">
+
+        <h2>Create Account</h2>
+
+
+        <!-- SIGNUP FORM -->
+
+        <form id="signupForm">
+
+            <label for="name">
+                Full Name
+            </label>
+
+            <br><br>
+
+            <input class="form-control" type="text" id="name" name="name" placeholder="Enter your full name" required>
+
+            <br><br>
+
+
+            <label for="email">
+                Email Address
+            </label>
+
+            <br><br>
+
+            <input class="form-control" type="email" id="email" name="email" placeholder="Enter your email" required>
+
+            <br><br>
+
+
+            <label for="password">
+                Password
+            </label>
+
+            <br><br>
+
+            <input class="form-control" type="password" id="password" name="password" placeholder="Enter your password"
+                required>
+
+            <br><br>
+
+
+            <label for="confirm_password">
+                Confirm Password
+            </label>
+
+            <br><br>
+
+            <input class="form-control" type="password" id="confirm_password" name="confirm_password"
+                placeholder="Confirm your password" required>
+
+            <br><br>
+
+
+            <button type="submit">
+                Sign Up
+            </button>
+
+        </form>
+
+
+        <!-- MESSAGES -->
+
+        <div id="errorMessage"></div>
+
+        <div id="successMessage"></div>
+
+
+        <!-- LOGIN LINK -->
+
+        <div style="text-align: center; margin-top: 15px;">
+
+            Already have an account?
+
+            <a href="login.html" style="color: green; text-decoration: none;">
+                Login
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- FIREBASE -->
+
+    <script type="module">
+
+        import { initializeApp }
+            from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            updateProfile
+        }
+            from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+
+        // Firebase configuration
+
+        const firebaseConfig = {
+
+            apiKey: "AIzaSyB5R5Q1--EIl5iuuPLeZvIIi7gGwtvgJlI",
+
+            authDomain: "hackathone-1-4b4ee.firebaseapp.com",
+
+            projectId: "hackathone-1-4b4ee",
+
+            storageBucket: "hackathone-1-4b4ee.firebasestorage.app",
+
+            messagingSenderId: "266068203709",
+
+            appId: "1:266068203709:web:ff63946477df75cf04bfd4"
+
+        };
+
+
+        // Initialize Firebase
+
+        const app = initializeApp(firebaseConfig);
+
+        const auth = getAuth(app);
+
+
+        // Get signup form
+
+        const signupForm =
+            document.getElementById("signupForm");
+
+
+        signupForm.addEventListener(
+            "submit",
+            async (event) => {
+
+                event.preventDefault();
+
+
+                // Get form values
+
+                const name =
+                    document.getElementById("name").value.trim();
+
+                const email =
+                    document.getElementById("email").value.trim();
+
+                const password =
+                    document.getElementById("password").value;
+
+                const confirmPassword =
+                    document.getElementById("confirm_password").value;
+
+
+                const errorMessage =
+                    document.getElementById("errorMessage");
+
+                const successMessage =
+                    document.getElementById("successMessage");
+
+
+                // Clear old messages
+
+                errorMessage.textContent = "";
+
+                successMessage.textContent = "";
+
+
+                // Check passwords
+
+                if (password !== confirmPassword) {
+
+                    errorMessage.textContent =
+                        "Passwords do not match.";
+
+                    return;
+                }
+
+
+                try {
+
+                    // Create Firebase account
+
+                    const userCredential =
+                        await createUserWithEmailAndPassword(
+                            auth,
+                            email,
+                            password
+                        );
+
+
+                    // Get created user
+
+                    const user =
+                        userCredential.user;
+
+
+                    // Save user's name in Firebase profile
+
+                    await updateProfile(user, {
+
+                        displayName: name
+
+                    });
+
+
+                    console.log(
+                        "User created:",
+                        user
+                    );
+
+
+                    successMessage.textContent =
+                        "Account created successfully!";
+
+
+                    // Go to login page
+
+                    setTimeout(() => {
+
+                        window.location.href =
+                            "login.html";
+
+                    }, 1500);
+
+
+                } catch (error) {
+
+                    console.error(error);
+
+
+                    if (
+                        error.code ===
+                        "auth/email-already-in-use"
+                    ) {
+
+                        errorMessage.textContent =
+                            "This email is already registered.";
+
+                    }
+
+                    else if (
+                        error.code ===
+                        "auth/weak-password"
+                    ) {
+
+                        errorMessage.textContent =
+                            "Password must be at least 6 characters.";
+
+                    }
+
+                    else if (
+                        error.code ===
+                        "auth/invalid-email"
+                    ) {
+
+                        errorMessage.textContent =
+                            "Please enter a valid email.";
+
+                    }
+
+                    else {
+
+                        errorMessage.textContent =
+                            "Something went wrong. Please try again.";
+
+                    }
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

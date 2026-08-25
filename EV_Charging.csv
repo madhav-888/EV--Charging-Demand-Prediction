@@ -1,0 +1,46 @@
+station,date,demand,level
+Uppal,2026-08-24,120,High
+Uppal,2026-08-25,95,Medium
+Uppal,2026-08-26,60,Low
+Gachibowli,2026-08-24,140,High
+Gachibowli,2026-08-25,110,Medium
+Gachibowli,2026-08-26,80,Low
+Hayathnagar,2026-08-24,90,Medium
+Hayathnagar,2026-08-25,100,High
+Hayathnagar,2026-08-26,70,Low
+Ramanthapur,2026-08-24,50,Low
+Ramanthapur,2026-08-25,65,Low
+Ramanthapur,2026-08-26,55,Low
+Kukatpally,2026-08-24,130,High
+Kukatpally,2026-08-25,100,Medium
+Kukatpally,2026-08-26,90,Medium
+Madhapur,2026-08-24,160,High
+Madhapur,2026-08-25,150,High
+Madhapur,2026-08-26,120,Medium
+Hitech City,2026-08-24,170,High
+Hitech City,2026-08-25,160,High
+Hitech City,2026-08-26,140,High
+Secunderabad,2026-08-24,100,Medium
+Secunderabad,2026-08-25,90,Medium
+Secunderabad,2026-08-26,70,Low
+Begumpet,2026-08-24,80,Medium
+Begumpet,2026-08-25,60,Low
+Begumpet,2026-08-26,50,Low
+Ameerpet,2026-08-24,60,Low
+Ameerpet,2026-08-25,70,Low
+Ameerpet,2026-08-26,65,Low
+LB Nagar,2026-08-24,110,Medium
+LB Nagar,2026-08-25,120,High
+LB Nagar,2026-08-26,95,Medium
+Kondapur,2026-08-24,105,Medium
+Kondapur,2026-08-25,115,High
+Kondapur,2026-08-26,90,Medium
+Mehdipatnam,2026-08-24,75,Low
+Mehdipatnam,2026-08-25,85,Medium
+Mehdipatnam,2026-08-26,65,Low
+Dilsukhnagar,2026-08-24,95,Medium
+Dilsukhnagar,2026-08-25,100,Medium
+Dilsukhnagar,2026-08-26,80,Low
+Raidurg,2026-08-24,130,High
+Raidurg,2026-08-25,125,High
+Raidurg,2026-08-26,100,Medium
